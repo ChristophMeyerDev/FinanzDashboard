@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Finanz-Dashboard</title>
+<meta name="description" content="Persönliches Finanz-Dashboard. Alle Daten bleiben auf dem eigenen Gerät.">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f0f3f9">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="app">
+<nav aria-label="Hauptnavigation"><b>Finanz-Dashboard</b>
+<a href="#dashboard"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/></svg>Dashboard</a>
+<a href="#einkommen"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Einkommen</a>
+<a href="#ausgaben"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Ausgaben</a>
+<a href="#budget"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Budget</a>
+<a href="#sparziele"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg>Sparziele</a>
+<p>Daten bleiben auf diesem Gerät</p></nav>
+<main>
+<div class="note pad" id="warn" role="status" hidden></div>
+<header class="top pad"><div class="wrap">
+<div class="bar"><h1 id="title">Dashboard</h1>
+<div class="month"><button id="prev" aria-label="Voriger Monat">←</button><strong id="mon" aria-live="polite"></strong><button id="next" aria-label="Nächster Monat">→</button><button id="now" hidden>Heute</button></div></div>
+<div class="hero">
+<div class="net"><p id="l0">Netto-Saldo</p><div class="num" id="v0">–</div><small id="s0"></small></div>
+<div id="h1"><p id="l1">Gesamteinnahmen</p><div class="num" id="v1">–</div><small id="s1"></small></div>
+<div id="h2"><p id="l2">Gesamtausgaben</p><div class="num" id="v2">–</div><small id="s2"></small></div>
+</div></div></header>
+
+<section class="view pad" id="v-dashboard"><div class="wrap">
+<div class="start" id="start" hidden><h2>Noch keine Buchungen</h2><p>Trag dein erstes Einkommen oder deine erste Ausgabe ein. Hast du schon eine Sicherung? Dann lade sie unten unter „Datensicherung“.</p>
+<div class="btns"><button class="main" data-go="einkommen">Einkommen eintragen</button><button data-go="ausgaben">Ausgabe eintragen</button></div></div>
+<h2 id="sumT">Monatsübersicht</h2><div id="sum" aria-live="polite"></div>
+<div class="two"><div><h2>Sechs Monate im Vergleich</h2>
+<div class="key"><span><i style="background:var(--in)"></i>Einnahmen</span><span><i style="background:var(--out)"></i>Ausgaben</span></div>
+<div id="plot"><svg id="chart" role="group" aria-label="Einnahmen und Ausgaben der letzten sechs Monate"></svg><div id="tip" hidden></div><div id="cEmpty" hidden><p>Sobald du Einnahmen oder Ausgaben einträgst, siehst du hier den Verlauf.</p></div></div>
+<details><summary>Als Tabelle anzeigen</summary><table><thead><tr><th>Monat</th><th>Einnahmen</th><th>Ausgaben</th><th>Saldo</th></tr></thead><tbody id="tbl"></tbody></table></details></div>
+<div><h2>Ausgaben nach Kategorie</h2><p class="soft" style="margin:6px 0 12px">Balken zeigen den Anteil am Monatslimit, der Strich markiert 80 %.</p><div id="cats"></div></div></div>
+<div class="bar" style="margin-top:44px"><h2>Letzte Buchungen</h2><button id="csv">Alles als CSV speichern</button></div><ul class="rows" id="recent"></ul>
+<div class="card backup"><h2>Datensicherung</h2><p>Deine Daten liegen nur im Browser dieses Geräts. Löschst du die Browserdaten oder wechselst das Handy, sind sie weg. Speichere deshalb regelmäßig eine Sicherung.</p>
+<p class="soft" id="b-last"></p>
+<div class="btns"><button class="main" id="b-save">Sicherung speichern</button><button id="b-load">Sicherung laden</button><input id="b-file" type="file" accept=".json,application/json" hidden></div>
+<div id="b-ask" role="alert" hidden><p id="b-info"></p><div class="btns"><button class="main" id="b-yes">Daten ersetzen</button><button id="b-no">Abbrechen</button></div></div></div>
+</div></section>
+
+<section class="view pad" id="v-einkommen" hidden><div class="wrap entry">
+<form class="card" id="f-in" novalidate><h2>Einkommen eintragen</h2>
+<label for="in-desc">Beschreibung<input id="in-desc" maxlength="120" autocomplete="off" placeholder="z. B. Ausbildungsvergütung"></label>
+<div class="pair"><label for="in-amt">Betrag in €<input id="in-amt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label><label for="in-date">Datum<input id="in-date" type="date"></label></div>
+<label for="in-cat">Kategorie<select id="in-cat"></select></label>
+<p class="err" role="alert"></p><div class="btns"><button class="main">Einkommen speichern</button><button type="button" class="cancel" hidden>Abbrechen</button></div></form>
+<div><h2>Einnahmen in diesem Monat</h2><div class="tools"><label for="in-q">Suchen<input id="in-q" type="search" autocomplete="off"></label><label for="in-f">Kategorie filtern<select id="in-f"></select></label></div><ul class="rows" id="in-list"></ul></div>
+</div></section>
+<section class="view pad" id="v-ausgaben" hidden><div class="wrap entry">
+<form class="card" id="f-out" novalidate><h2>Ausgabe eintragen</h2>
+<label for="out-desc">Beschreibung<input id="out-desc" maxlength="120" autocomplete="off" placeholder="z. B. Wocheneinkauf"></label>
+<div class="pair"><label for="out-amt">Betrag in €<input id="out-amt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label><label for="out-date">Datum<input id="out-date" type="date"></label></div>
+<label for="out-cat">Kategorie<select id="out-cat"></select></label>
+<p class="err" role="alert"></p><div class="btns"><button class="main">Ausgabe speichern</button><button type="button" class="cancel" hidden>Abbrechen</button></div></form>
+<div><h2>Ausgaben in diesem Monat</h2><div class="tools"><label for="out-q">Suchen<input id="out-q" type="search" autocomplete="off"></label><label for="out-f">Kategorie filtern<select id="out-f"></select></label></div><ul class="rows" id="out-list"></ul></div>
+</div></section>
+
+<section class="view pad" id="v-budget" hidden><div class="wrap"><h2>Limits pro Kategorie</h2><p class="soft" style="margin:6px 0 18px">Ein Limit gilt für jeden Monat, bis du es änderst. Leeres Feld heißt: kein Limit. Ab 80 % (Strich im Balken) erscheint eine Warnung.</p>
+<div id="b-none" style="margin-bottom:22px" hidden></div><div id="lims"></div>
+<form class="card" id="f-cat" novalidate><h2>Eigene Kategorie hinzufügen</h2><label for="c-name">Name<input id="c-name" maxlength="30" autocomplete="off"></label><label for="c-lim">Monatslimit in €<input id="c-lim" inputmode="decimal" autocomplete="off" placeholder="0,00"></label><button class="main">Hinzufügen</button><p class="err" role="alert"></p></form>
+</div></section>
+<section class="view pad" id="v-sparziele" hidden><div class="wrap entry">
+<form class="card" id="f-goal" novalidate><h2>Neues Sparziel</h2>
+<label for="g-name">Zielname<input id="g-name" maxlength="60" autocomplete="off" placeholder="z. B. Urlaub"></label>
+<div class="pair"><label for="g-amt">Zielbetrag in €<input id="g-amt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label><label for="g-date">Zieldatum<input id="g-date" type="date"></label></div>
+<p class="err" role="alert"></p><div class="btns"><button class="main">Sparziel anlegen</button><button type="button" class="cancel" hidden>Abbrechen</button></div>
+<p class="soft">Einzahlungen zählen nicht als Ausgabe. Dein Netto-Saldo und deine Limits bleiben unverändert.</p></form>
+<div><h2 style="margin-bottom:14px">Deine Sparziele</h2><div class="empty" id="g-none"></div><div id="goals"></div></div>
+</div></section>
+</main></div>
+<div id="toast" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
+
+<script src="app.js"></script>
+</body></html>
